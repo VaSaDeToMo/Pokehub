@@ -6,13 +6,31 @@
 //package Pokehub;
 // LIBRARIES -----------------------------------------------------
 import java.util.Scanner;
+import java.sql.*;
 
 public class Driver { 
 // MAIN ----------------------------------------------------------
     public static void main(String[] args) {
         //variable
         int menuChoice;
+        String query = "";
         Scanner inpt = new Scanner(System.in);
+
+        //var for connection -- CURRENTLY DUMMY DATA
+        String url = "jdbc:mysql:// *insert num*";
+        String user = "mysql";
+        String pass = "0000";
+
+        //Creating connection between java n sql
+        try{
+            Connection con = DriverManager.getConnection(url, user, pass);
+
+            Statement state = con.createStatement();
+            ResultSet data = state.executeQuery(query);
+        }
+        catch(SQLException e){
+
+        }
         
         //Flow
         do{
@@ -45,15 +63,17 @@ public class Driver {
     } 
 
     public static void printRecordsMenu(){
+        int recChoice = 0;
+
         System.out.println("\nView Records");
         System.out.println("[1] View All Records");
         System.out.println("[2] View Specific Record");
         System.out.print("Choice: "); 
         
         //KAYO BAHALA SA PAG HANDLE NG INPUT NG USER
-        if(menuChoice == 1){
+        if(recChoice == 1){
             System.out.println("\nView All Records");
-        } else if (menuChoice == 2){
+        } else if (recChoice == 2){
             System.out.println("\nView Specific Record");
         } else {
             System.out.println("\nInvalid Input");
@@ -61,14 +81,16 @@ public class Driver {
     }
 
     public static void printReportsMenu(){
+        int repChoice = 0;
+
         System.out.println("\nView Reports");
         System.out.println("[1] View All Reports");
         System.out.println("[2] View Specific Report");
         System.out.print("Choice: ");   
 
-        if(menuChoice == 1){
+        if(repChoice == 1){
             System.out.println("\nView All Reports");
-        } else if (menuChoice == 2){
+        } else if (repChoice == 2){
             System.out.println("\nView Specific Report");
         } else {
             System.out.println("\nInvalid Input");
