@@ -1,2 +1,2 @@
 alter table events
-    alter column status set not null;
+    modify status enum('Finished', 'Ongoing', 'Discontinued') not null;

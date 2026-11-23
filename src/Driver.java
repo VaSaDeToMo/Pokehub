@@ -17,11 +17,6 @@ public class Driver {
         String query = "";
         Scanner inpt = new Scanner(System.in);
 
-        //var for connection -- CURRENTLY DUMMY DATA
-//        String url = "jdbc:mysql:// *insert num*";
-//        String user = "mysql";
-//        String pass = "0000";
-
         String dbUrl = System.getenv("DATABASE_URL");
         String dbUser = System.getenv("DATABASE_USER");
         String dbPass = System.getenv("DATABASE_PASSWORD");
@@ -31,9 +26,10 @@ public class Driver {
         //Creating connection between java n sql
         try {
             Connection con = DriverManager.getConnection(dbUrl, dbUser, dbPass);
-
             Statement state = con.createStatement();
-            ResultSet data = state.executeQuery(query);
+            ResultSet trainer = state.executeQuery("SELECT * FROM trainer_records");
+
+            System.out.print(trainer);
         } catch (SQLException e) {
             System.out.println(e);
         }
@@ -76,11 +72,15 @@ public class Driver {
         System.out.println("[2] View Specific Record");
         System.out.print("Choice: ");
 
-        //KAYO BAHALA SA PAG HANDLE NG INPUT NG USER
         if (recChoice == 1) {
             System.out.println("\nView All Records");
+
         } else if (recChoice == 2) {
             System.out.println("\nView Specific Record");
+            System.out.println("\nView which record?");
+            System.out.println("[1] Trainer Record Management\n" +
+                                "[2] Event Record Managemet\n" +
+                                "[3] Audience ");
         } else {
             System.out.println("\nInvalid Input");
         }
@@ -102,4 +102,33 @@ public class Driver {
             System.out.println("\nInvalid Input");
         }
     }
+
+    // VIEW RECORD -------------------------------------------------------
+    public static void viewTrec(Connection con) {
+        //Sam
+    }
+
+    public static void viewErec(Connection con) {
+        //Adam
+    }
+
+    public static void viewArec(Connection con) {
+        //Ness
+    }
+
+    // VIEW REPORT -------------------------------------------------------
+
+    public static void viewTrep(Connection con) {
+        //Ness
+    }
+
+    public static void viewPrep(Connection con) {
+        //Sam
+    }
+
+    public static void viewIrep(Connection con) {
+        //Adam
+    }
+
+
 }

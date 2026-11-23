@@ -7,6 +7,6 @@ CREATE TABLE audience_feedback(
     location_rating INT CHECK (location_rating BETWEEN 1 AND 5) NOT NULL,
     overall_rating INT CHECK (overall_rating BETWEEN 1 AND 5) NOT NULL,
     region_name VARCHAR(50) NOT NULL,
-    event_code VARCHAR(50) NOT NULL,
+    event_code INT NOT NULL,
     FOREIGN KEY (event_code) REFERENCES events(event_code)
 );
