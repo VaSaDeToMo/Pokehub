@@ -14,6 +14,7 @@ public class Driver {
     public static void main(String[] args) {
         //variable
         int menuChoice;
+        int optChoice;
         String query = "";
         Scanner inpt = new Scanner(System.in);
 
@@ -29,7 +30,17 @@ public class Driver {
             Statement state = con.createStatement();
             ResultSet trainer = state.executeQuery("SELECT * FROM trainer_records");
 
-            System.out.print(trainer);
+            /* example of printing
+            ResultSet rs = statement.executeQuery("SELECT id, name, salary FROM employees");
+
+            while (rs.next()) {
+                int id = rs.getInt("id");
+                String name = rs.getString("name");
+                double salary = rs.getDouble("salary");
+
+                System.out.println("ID: " + id + ", Name: " + name + ", Salary: " + salary);
+             }
+             */
         } catch (SQLException e) {
             System.out.println(e);
         }
@@ -41,10 +52,37 @@ public class Driver {
 
             switch (menuChoice) {
                 case 1:
-                    System.out.println("\nView Records");
+                    printRecordsMenu();
+                    optChoice = inpt.nextInt();
+
+                    if (optChoice == 1) {
+                        System.out.println("\nView All Records");
+
+                    } else if (optChoice == 2) {
+                        System.out.println("\nView Specific Record");
+                        System.out.println("\nView which record?");
+                        System.out.println("[1] Trainer Record Management\n" +
+                                "[2] Event Record Managemet\n" +
+                                "[3] Audience ");
+                    } else {
+                        System.out.println("\nInvalid Input");
+                    }
+
                     break;
                 case 2:
-                    System.out.println("\nView Reports");
+                    printReportsMenu();
+                    optChoice = inpt.nextInt();
+
+                    if (optChoice == 1) {
+                        System.out.println("\nView All Reports");
+                    } else if (optChoice == 2) {
+                        System.out.println("\nView Specific Report");
+                        System.out.println("[1] Trainer Report\n" +
+                                "[2] Performance Report\n" +
+                                "[3] International Report");
+                    } else {
+                        System.out.println("\nInvalid Input");
+                    }
                     break;
                 case 3:
                     System.out.println("\nThank you for using Pokehub! See you again!");
@@ -65,42 +103,17 @@ public class Driver {
     }
 
     public static void printRecordsMenu() {
-        int recChoice = 0;
-
         System.out.println("\nView Records");
         System.out.println("[1] View All Records");
         System.out.println("[2] View Specific Record");
         System.out.print("Choice: ");
-
-        if (recChoice == 1) {
-            System.out.println("\nView All Records");
-
-        } else if (recChoice == 2) {
-            System.out.println("\nView Specific Record");
-            System.out.println("\nView which record?");
-            System.out.println("[1] Trainer Record Management\n" +
-                                "[2] Event Record Managemet\n" +
-                                "[3] Audience ");
-        } else {
-            System.out.println("\nInvalid Input");
-        }
     }
 
     public static void printReportsMenu() {
-        int repChoice = 0;
-
         System.out.println("\nView Reports");
         System.out.println("[1] View All Reports");
         System.out.println("[2] View Specific Report");
         System.out.print("Choice: ");
-
-        if (repChoice == 1) {
-            System.out.println("\nView All Reports");
-        } else if (repChoice == 2) {
-            System.out.println("\nView Specific Report");
-        } else {
-            System.out.println("\nInvalid Input");
-        }
     }
 
     // VIEW RECORD -------------------------------------------------------
