@@ -2,5 +2,7 @@
 <project version="4">
   <component name="DataSourcePerFileMappings">
     <file url="file://$PROJECT_DIR$/migrations/2_create_events_table.sql" value="b0195466-8a3d-4b23-9544-e6c46a126002" />
+    <file url="file://$PROJECT_DIR$/migrations/3_create_trainer_records_table.sql" value="b0195466-8a3d-4b23-9544-e6c46a126002" />
+    <file url="file://$PROJECT_DIR$/migrations/4_make_events_status_not_null.sql" value="b0195466-8a3d-4b23-9544-e6c46a126002" />
   </component>
 </project>

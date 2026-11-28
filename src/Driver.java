@@ -135,8 +135,44 @@ public class Driver {
     }
 
     // VIEW RECORD -------------------------------------------------------
-    public static void viewTrec(Connection con) {
+    public static void viewTrec(Connection con, Scanner inp) {
         //Sam
+        int winsFilter;
+        char choice;
+        String query = "SELECT * FROM trainer_records";
+
+        try{
+            Statement state = con.createStatement();
+
+            do {
+                ResultSet tr = state.executeQuery(query);
+                //System.out.println("\n| License | Event Code | Trainer Name | Wins | Losses | Reg. Year |");
+                //System.out.println("---------------------------------------------------------------------");
+
+                while (tr.next()) {
+                    int license = tr.getInt("trainer_license");
+                    int eventCode = tr.getInt("even_code");
+                    String name = tr.getString("trainer_name");
+                    int wins = tr.getInt("wins");
+                    int losses = tr.getInt("losses");
+                    int regYear = tr.getInt("registration_year");
+
+                    System.out.println("| " + license + " | " + eventCode + " | " + name + " | " +
+                            wins + " | " + losses + " | " + regYear + " |");
+                }
+
+                System.out.print("\nDo you want to filter the table? (Y/N): ");
+                choice = inp.next().charAt(0);
+
+                if (choice == 'Y' || choice == 'y') {
+                    System.out.print("Enter minimum number of wins to filter: ");
+                    winsFilter = inp.nextInt();
+                    query = "SELECT * FROM trainer_records WHERE wins >= " + winsFilter;
+                }
+            } while (choice != 'N' && choice != 'n');
+        } catch (Exception e){
+            System.out.println(e);
+        }
     }
 
     public static void viewErec(Connection con) {
