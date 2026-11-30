@@ -114,7 +114,7 @@ public class Driver {
                                                 viewTrep(con, inpt);
                                                 break;
                                             case 2:
-                                                viewPrep(con);
+                                                viewPrep(con, inpt);
                                             case 3:
                                                 viewIrep(con);
                                             default:
@@ -308,8 +308,53 @@ public class Driver {
         }
     }
 
-    public static void viewPrep(Connection con) {
+    public static void viewPrep(Connection con, Scanner inp) {
         //Sam
+        String query = "";
+        int year = 0;
+        char choice;
+        String row = "| %-10d | %-18s | %-10d | %-14.2f | %-14.2f | %-16.2f |%n";
+
+        try {
+            Statement state = con.createStatement();
+            do {
+                System.out.println("\nView Performance Reports\n");
+                System.out.println("\nDo you want to filter the table? (Y/N): \n");
+                choice = inp.next().charAt(0);
+
+                if (choice == 'Y' || choice == 'y') {
+                    System.out.println("Enter the year to filter the events: ");
+                    year = inp.nextInt();
+                    query = "SELECT e.event_code, e.event_name, e.event_year, " +
+                            "AVG(af.location_rating) AS avg_event, " +
+                            "AVG(af.match_enjoyment_rating) AS avg_match, " +
+                            "AVG(af.overall_rating) AS avg_general " +
+                            "FROM audience_feedback af " +
+                            "JOIN events e ON af.event_code = e.event_code " +
+                            "WHERE e.event_year = " + year + " " +
+                            "GROUP BY e.event_code, e.event_name, e.event_year";
+
+                    System.out.println("----------------------------------------------------------------------------------------------------" +
+                            "\n| Event Code | Event Name         | Event Year | Event Feedback | Match Feedback | General Feedback |\n"
+                            + "----------------------------------------------------------------------------------------------------");
+                    ResultSet pr = state.executeQuery(query);
+
+                    while (pr.next()) {
+                        int eid = pr.getInt("event_code");
+                        String ename = pr.getString("event_name");
+                        int yr = pr.getInt("event_year");
+                        double eventFb = pr.getDouble("avg_event");
+                        double matchFb = pr.getDouble("avg_match");
+                        double genFb = pr.getDouble("avg_general");
+
+                        System.out.printf(row, eid, ename, yr, eventFb, matchFb, genFb);
+                    }
+                    System.out.println("----------------------------------------------------------------------------------------------------");
+                }
+            } while (choice != 'N' && choice != 'n');
+        } catch (Exception e) {
+            System.out.println(e);
+        }
     }
 
     public static void viewIrep(Connection con) {
