@@ -388,5 +388,67 @@ public class Driver {
         //Adam
     }
 
+    // DELETE REPORT -------------------------------------------------------
 
+    public static void deleteTrec (Connection con, Scanner inp){
+        System.out.println("\nEnter Trainer License to delete: ");
+        int license = inp.nextInt();
+
+        String query = "DELETE FROM trainer_records WHERE trainer_license = ?";
+
+        try (PreparedStatement pstmt = con.prepareStatement(query)){
+            pstmt.setInt(1, license);
+            int rows = pstmt.executeUpdate();
+
+            if (rows > 0){
+                System.out.println("Trainer record deleted successfully!");
+            }
+
+            else {
+                System.out.println("No trainer record found with license " + license + ".");
+            }
+        } catch (SQLException e) {
+            System.out.println("Cannot delete trainer (referenced by another table): " + e.getMessage());
+        }
+    }
+
+    public static void deleteErec(Connection con, Scanner inp) {
+        System.out.print("\nEnter Event Code to delete: ");
+        int eventCode = inp.nextInt();
+
+        String query = "DELETE FROM events WHERE event_code = ?";
+
+        try (PreparedStatement pstmt = con.prepareStatement(query)) {
+            pstmt.setInt(1, eventCode);
+            int rows = pstmt.executeUpdate();
+
+            if (rows > 0) {
+                System.out.println("Event record deleted successfully!");
+            } else {
+                System.out.println("No event found with code " + eventCode + ".");
+            }
+        } catch (SQLException e) {
+            System.out.println("Cannot delete event (delete its trainer/feedback records first): " + e.getMessage());
+        }
+    }
+
+    public static void deleteArec(Connection con, Scanner inp) {
+        System.out.println("\nEnter Review ID to delete");
+        int reviewId = inp.nextInt();
+
+        String query = "DELETE FROM audience_feedback WHERE review_id = ?";
+
+        try (PreparedStatement pstmt = con.prepareStatement(query)) {
+            pstmt.setInt(1, reviewId);
+            int rows = pstmt.executeUpdate();
+
+            if (rows > 0) {
+                System.out.println("Audience feedback record deleted successfully!");
+            } else {
+                System.out.println("No feedback record found with ID " + reviewId + ".");
+            }
+        } catch (SQLException e) {
+            System.out.println("Error deleting feedback record: " + e.getMessage());
+        }
+    }
 }
