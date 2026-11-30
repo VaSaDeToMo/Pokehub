@@ -22,25 +22,11 @@ public class Driver {
         String dbUser = System.getenv("DATABASE_USER");
         String dbPass = System.getenv("DATABASE_PASSWORD");
 
-        System.out.println(dbUrl);
+        //System.out.println(dbUrl);
 
         //Creating connection between java n sql
         try {
             Connection con = DriverManager.getConnection(dbUrl, dbUser, dbPass);
-            Statement state = con.createStatement();
-            ResultSet trainer = state.executeQuery("SELECT * FROM trainer_records");
-
-            /* example of printing
-            ResultSet rs = statement.executeQuery("SELECT id, name, salary FROM employees");
-
-            while (rs.next()) {
-                int id = rs.getInt("id");
-                String name = rs.getString("name");
-                double salary = rs.getDouble("salary");
-
-                System.out.println("ID: " + id + ", Name: " + name + ", Salary: " + salary);
-             }
-             */
 
             //Flow
             do {
@@ -49,6 +35,38 @@ public class Driver {
 
                 switch (menuChoice) {
                     case 1:
+                        do {
+                            printCRUD();
+                            optChoice = inpt.nextInt();
+
+                            int add;
+                            switch (optChoice) {
+                                case 1:
+                                    inpt.nextLine();
+                                    System.out.print("\nAdd New Record\n"+
+                                                        "Which table should be added a record?\n" +
+                                                        "[1] Trainer Record Management\n"+
+                                                        "[2] Event Record Management\n" +
+                                                        "[3] Audience Feedback Record Management\n"+
+                                                        "[4] Return to Main Menu\n" +
+                                                        "Choice: ");
+                                    add = Integer.parseInt(inpt.nextLine().trim());
+                                    if (add == 1) {
+                                        System.out.println("\nNew Trainer Record");
+                                        trainer_manager.addTrainer(con, inpt);
+                                    } else if (add == 2) {
+                                        System.out.println("\nNew Event Record");
+                                        event_manager.addEvent(con, inpt);
+                                    } else if (add == 3) {
+                                        System.out.println("\nNew Audience Feedback Record");
+                                        audience_feedback_manager.addFeedback(con, inpt);
+                                    } else {
+                                        System.out.println("\nInvalid Input");
+                                    }
+                            }
+                        }while(optChoice != 3);
+                        break;
+                    case 2:
                         do {
                             printRecordsMenu();
                             optChoice = inpt.nextInt();
@@ -62,14 +80,14 @@ public class Driver {
                                 int rec = 0;
                                 do {
                                     System.out.println("\nView Specific Record");
-                                    System.out.println("\nView which record?");
+                                    System.out.println("View which record?");
                                     System.out.print("[1] Trainer Record Management\n" +
                                             "[2] Event Record Managemet\n" +
                                             "[3] Audience Feedback Record Management\n" +
                                             "[4] Return to Main Menu\n" +
                                             "Choice: ");
                                     rec = inpt.nextInt();
-                                    if (rec > 0 && rec <= 4) {
+
                                         switch (rec) {
                                             case 1:
                                                 viewTrec(con, inpt);
@@ -81,33 +99,16 @@ public class Driver {
                                                 viewArec(con, inpt);
                                                 break;
                                             default:
+                                                System.out.println("\nInvalid Input");
                                                 optChoice = 3;
                                         }
-                                    }
                                 } while (rec != 4);
-                            } else if (optChoice == 3) {
-                                inpt.nextLine();
-                                System.out.println("\nAdd Record");
-                                System.out.print("[1] Add Event\n" +
-                                        "[2] Add Trainer Record\n" +
-                                        "[3] Add Audience Feedback\n" +
-                                        "Choice: ");
-                                int addChoice = Integer.parseInt(inpt.nextLine().trim());
-                                if (addChoice == 1) {
-                                    event_manager.addEvent(con, inpt);
-                                } else if (addChoice == 2) {
-                                    trainer_manager.addTrainer(con, inpt);
-                                } else if (addChoice == 3) {
-                                    audience_feedback_manager.addFeedback(con, inpt);
-                                } else {
-                                    System.out.println("\nInvalid Input");
-                                }
                             } else if (optChoice < 1 || optChoice > 4) {
                                 System.out.println("\nInvalid Input");
                             }
-                        } while (optChoice != 4);
+                        } while (optChoice != 3);
                         break;
-                    case 2:
+                    case 3:
                         do {
                             printReportsMenu();
                             optChoice = inpt.nextInt();
@@ -119,6 +120,7 @@ public class Driver {
                                 int rep = 0;
                                 do {
                                     System.out.println("\nView Specific Report");
+                                    System.out.println("View which report?");
                                     System.out.println("[1] Trainer Report\n" +
                                             "[2] Performance Report\n" +
                                             "[3] International Report\n" +
@@ -143,7 +145,7 @@ public class Driver {
                             }
                         }while(optChoice != 3);
                         break;
-                    case 3:
+                    case 4:
                         System.out.println("\nThank you for using Pokehub! See you again!");
                         break;
                     default:
@@ -158,9 +160,18 @@ public class Driver {
     // FUNCTIONS -----------------------------------------------------
     public static void printMainMenu() {
         System.out.println("\nWelcome to Pokehub!");
-        System.out.println("[1] View Records");
-        System.out.println("[2] View Reports");
-        System.out.println("[3] Exit");
+        System.out.println("[1] Edit Records ");
+        System.out.println("[2] View Records");
+        System.out.println("[3] View Reports");
+        System.out.println("[4] Exit");
+        System.out.print("Choice: ");
+    }
+
+    public static void printCRUD() {
+        System.out.println("\nChange to record");
+        System.out.println("[1] Add a new record");
+        System.out.println("[2] Delete a record");
+        System.out.println("[3] Back to Main Menu");
         System.out.print("Choice: ");
     }
 
@@ -168,8 +179,7 @@ public class Driver {
         System.out.println("\nView Records");
         System.out.println("[1] View All Records");
         System.out.println("[2] View Specific Record");
-        System.out.println("[3] Add Record");
-        System.out.println("[4] Return to Main Menu");
+        System.out.println("[3] Return to Main Menu");
         System.out.print("Choice: ");
     }
 
