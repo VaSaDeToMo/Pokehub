@@ -6,7 +6,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Scanner;
 
-public class EventManager {
+public class event_manager {
 
     public static void addEvent(Connection conn, Scanner scanner) throws SQLException {
         System.out.print("Event Code (number): ");
