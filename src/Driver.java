@@ -85,11 +85,27 @@ public class Driver {
                                         }
                                     }
                                 } while (rec != 4);
-                            }
-                            else if(optChoice <1 ||  optChoice >= 4) {
+                            } else if (optChoice == 3) {
+                                inpt.nextLine();
+                                System.out.println("\nAdd Record");
+                                System.out.print("[1] Add Event\n" +
+                                        "[2] Add Trainer Record\n" +
+                                        "[3] Add Audience Feedback\n" +
+                                        "Choice: ");
+                                int addChoice = Integer.parseInt(inpt.nextLine().trim());
+                                if (addChoice == 1) {
+                                    event_manager.addEvent(con, inpt);
+                                } else if (addChoice == 2) {
+                                    trainer_manager.addTrainer(con, inpt);
+                                } else if (addChoice == 3) {
+                                    audience_feedback_manager.addFeedback(con, inpt);
+                                } else {
+                                    System.out.println("\nInvalid Input");
+                                }
+                            } else if (optChoice < 1 || optChoice > 4) {
                                 System.out.println("\nInvalid Input");
                             }
-                        }while(optChoice != 3);
+                        } while (optChoice != 4);
                         break;
                     case 2:
                         do {
@@ -152,7 +168,8 @@ public class Driver {
         System.out.println("\nView Records");
         System.out.println("[1] View All Records");
         System.out.println("[2] View Specific Record");
-        System.out.println("[3] Return to Main Menu");
+        System.out.println("[3] Add Record");
+        System.out.println("[4] Return to Main Menu");
         System.out.print("Choice: ");
     }
 
