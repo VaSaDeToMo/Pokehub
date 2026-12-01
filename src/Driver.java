@@ -290,12 +290,24 @@ public class Driver {
         String row = "| %-10d | %-18s | %-14s | %-10d | %-12s |%n";
         char choice = '\0';
         String region = "";
+        boolean isFiltered = false;
 
         try{
-            Statement state = con.createStatement();
+            //Statement state = con.createStatement();
             do{
                 System.out.println("\nView Events Record Management");
-                ResultSet aud = state.executeQuery(query);
+                //ResultSet aud = state.executeQuery(query);
+                PreparedStatement pstmt = con.prepareStatement(query);
+                if (isFiltered) {
+                    pstmt = con.prepareStatement("SELECT * FROM events WHERE LOWER(region_name) = LOWER(?)");
+                    pstmt.setString(1, region);
+                }
+
+                else {
+                    pstmt = con.prepareStatement("SELECT * FROM events");
+                }
+
+                ResultSet aud = pstmt.executeQuery();
 
                 System.out.println("--------------------------------------------------------------------------------\n" +
                                     "| Event Code | Event Name         | Region Name    | Event Year | Status       |\n" +
@@ -324,24 +336,27 @@ public class Driver {
                     System.out.print("Enter to filter region: ");
                     region = inp.nextLine();
                     query = "SELECT * FROM events WHERE region_name = ?";
-                   switch(region){
-                        case "Kanto":
-                        case "Johto":
-                        case "Hoenn":
-                        case "Sinnoh":
-                        case "Unova":
-                        case "Kalos":
-                        case "Alola":
-                        case "Galar":
-                        case "Paldea":
-                        case "Orange Islands":
-                            PreparedStatement pstmt = con.prepareStatement(query);
-                            pstmt.setString(1, region);
-                            ResultSet rs = pstmt.executeQuery();
+                   switch(region.toLowerCase()){
+                        case "kanto":
+                        case "johto":
+                        case "hoenn":
+                        case "sinnoh":
+                        case "unova":
+                        case "kalos":
+                        case "alola":
+                        case "galar":
+                        case "paldea":
+                        case "orange islands":
+                            //PreparedStatement pstmt = con.prepareStatement(query);
+                            //pstmt.setString(1, region);
+                            //ResultSet rs = pstmt.executeQuery();
+                            query = "SELECT * FROM events WHERE LOWER(region_name) = LOWER(?)";
+                            isFiltered = true;
                             break;
                         default:
                             System.out.println("\nInvalid Input");
                             query = "SELECT * FROM events";
+                            isFiltered = false;
                             break;
                     }
                 }
