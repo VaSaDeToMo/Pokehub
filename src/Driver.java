@@ -105,9 +105,9 @@ public class Driver {
 
                             if (optChoice == 1) {
                                 System.out.println("\nView All Records");
-                                viewTrec(con,inpt);
-                                viewErec(con);
-                                viewArec(con,inpt);
+                                viewTrec(con,inpt,0);
+                                viewErec(con,inpt,0);
+                                viewArec(con,inpt,0);
                             } else if (optChoice == 2) {
                                 int rec = 0;
                                 do {
@@ -122,13 +122,16 @@ public class Driver {
 
                                         switch (rec) {
                                             case 1:
-                                                viewTrec(con, inpt);
+                                                viewTrec(con, inpt,1);
                                                 break;
                                             case 2:
-                                                viewErec(con);
+                                                viewErec(con, inpt,1);
                                                 break;
                                             case 3:
-                                                viewArec(con, inpt);
+                                                viewArec(con, inpt,1);
+                                                break;
+                                            case 4:
+                                                optChoice = 3;
                                                 break;
                                             default:
                                                 System.out.println("\nInvalid Input");
@@ -147,30 +150,31 @@ public class Driver {
 
                             if (optChoice == 1) {
                                 System.out.println("\nView All Reports");
-                                viewTrep(con, inpt);
-                                viewPrep(con, inpt);
-                                viewIrep(con);
+                                viewTrep(con, inpt,0);
+                                viewPrep(con, inpt,0);
+                                viewIrep(con, inpt,0);
 
                             } else if (optChoice == 2) {
                                 int rep = 0;
                                 do {
                                     System.out.println("\nView Specific Report");
                                     System.out.println("View which report?");
-                                    System.out.println("[1] Trainer Report\n" +
+                                    System.out.print("[1] Trainer Report\n" +
                                             "[2] Performance Report\n" +
                                             "[3] International Report\n" +
-                                            "[4] Return to Main Menu");
+                                            "[4] Return to Main Menu\n"+
+                                            "Choice: ");
                                     rep = inpt.nextInt();
                                     if(rep > 0 && rep <= 4) {
                                         switch(rep) {
                                             case 1:
-                                                viewTrep(con, inpt);
+                                                viewTrep(con, inpt,1);
                                                 break;
                                             case 2:
-                                                viewPrep(con, inpt);
+                                                viewPrep(con, inpt,1);
                                                 break;
                                             case 3:
-                                                viewIrep(con);
+                                                viewIrep(con, inpt,1);
                                                 break;
                                             default:
                                                 optChoice = 3;
@@ -229,10 +233,9 @@ public class Driver {
     }
 
     // VIEW RECORD -------------------------------------------------------
-    public static void viewTrec(Connection con, Scanner inp) {
-        //Sam
+    public static void viewTrec(Connection con, Scanner inp, int type) {
         int winsFilter;
-        char choice, exitChoice;
+        char choice, exitChoice = '\0';
         String query = "SELECT * FROM trainer_records";
         String row = "| %-15d | %-10d | %-18s | %-6d | %-6d | %-17d |%n";
 
@@ -256,18 +259,18 @@ public class Driver {
                     int regYear = tr.getInt("registration_year");
 
                     System.out.printf(row, license, eventCode, name, wins, losses, regYear);
-                    //System.out.println("| " + license + " | " + eventCode + " | " + name + " | " +
-                    //        wins + " | " + losses + " | " + regYear + " |");
                 }
                 System.out.println("-------------------------------------------------------------------------------------------");
 
-                System.out.print("\nDo you wish to go back to the main menu? (Y/N): ");
-                exitChoice = inp.next().charAt(0);
+                if(type == 1) {
+                    System.out.print("\nDo you wish to filter the table? (Y/N): ");
+                    exitChoice = inp.next().charAt(0);
+                }
+                else{
+                    exitChoice = 'N';
+                }
 
-                /*System.out.print("\nDo you want to filter the table? (Y/N): ");
-                choice = inp.next().charAt(0);*/
-
-                if (exitChoice == 'N' || exitChoice == 'n') {
+                if (exitChoice == 'Y' || exitChoice == 'y') {
                     System.out.print("Enter minimum number of wins to filter (0 to show all): ");
                     winsFilter = inp.nextInt();
                     if (winsFilter > 0) {
@@ -276,32 +279,95 @@ public class Driver {
                         query = "SELECT * FROM trainer_records";
                     }
                 }
-            } while (exitChoice != 'Y' && exitChoice != 'y');
+            } while (exitChoice != 'N' && exitChoice != 'n');
         } catch (Exception e){
             System.out.println(e);
         }
     }
 
-    public static void viewErec(Connection con) {
-        //Adam
+    public static void viewErec(Connection con, Scanner inp, int type) {
+        String query = "SELECT * FROM events";
+        String row = "| %-10d | %-18s | %-14s | %-10d | %-12s |%n";
+        char choice = '\0';
+        String region = "";
+
+        try{
+            Statement state = con.createStatement();
+            do{
+                System.out.println("\nView Events Record Management");
+                ResultSet aud = state.executeQuery(query);
+
+                System.out.println("--------------------------------------------------------------------------------\n" +
+                                    "| Event Code | Event Name         | Region Name    | Event Year | Status       |\n" +
+                                    "--------------------------------------------------------------------------------");
+                while (aud.next()) {
+                    int code = aud.getInt("event_code");
+                    String ename = aud.getString("event_name");
+                    String rname = aud.getString("region_name");
+                    int yr = aud.getInt("event_year");
+                    String status = aud.getString("status");
+
+                    System.out.printf(row, code, ename, rname, yr, status);
+                }
+                System.out.println("--------------------------------------------------------------------------------");
+
+                if(type == 1) {
+                    System.out.print("\nDo you wish to filter the table? (Y/N): ");
+                    choice = inp.next().charAt(0);
+                    inp.nextLine();
+                }
+                else{
+                    choice = 'N';
+                }
+
+                if(choice == 'Y' || choice == 'y'){
+                    System.out.print("Enter to filter region: ");
+                    region = inp.nextLine();
+                    query = "SELECT * FROM events WHERE region_name = ?";
+                   switch(region){
+                        case "Kanto":
+                        case "Johto":
+                        case "Hoenn":
+                        case "Sinnoh":
+                        case "Unova":
+                        case "Kalos":
+                        case "Alola":
+                        case "Galar":
+                        case "Paldea":
+                        case "Orange Islands":
+                            PreparedStatement pstmt = con.prepareStatement(query);
+                            pstmt.setString(1, region);
+                            ResultSet rs = pstmt.executeQuery();
+                            break;
+                        default:
+                            System.out.println("\nInvalid Input");
+                            query = "SELECT * FROM events";
+                            break;
+                    }
+                }
+
+            }while(choice != 'N' && choice != 'n');
+        }
+        catch(Exception e){
+            System.out.println(e);
+        }
     }
 
-    public static void viewArec(Connection con, Scanner inp) {
-        //Ness
+    public static void viewArec(Connection con, Scanner inp, int type) {
         int rating;
-        char choice;
+        char choice = '\0';
         String query = "SELECT * FROM audience_feedback";
         String row = "| %-9d | %-11s | %-6s | %-3d | %-22d | %-15d | %-14d | %-11s | %-10d |%n";
 
         try{
             Statement state = con.createStatement();
             do{
-                System.out.println("\nView Audience Feedback\n");
+                System.out.println("\nView Audience Feedback");
                 ResultSet aud = state.executeQuery(query);
 
                 System.out.println("---------------------------------------------------------------------------------------------------------------------------------\n" +
                                    "| Review ID | Nationality | Gender | Age | Match Enjoyment Rating | Location Rating | Overall Reting | Region Name | Event Code |\n" +
-                                   "---------------------------------------------------------------------------------------------------------------------------------\n");
+                                   "---------------------------------------------------------------------------------------------------------------------------------");
                 while (aud.next()) {
                     int aid = aud.getInt("review_id");
                     String nationality = aud.getString("nationality");
@@ -318,8 +384,14 @@ public class Driver {
                 }
                 System.out.println("---------------------------------------------------------------------------------------------------------------------------------");
 
-                System.out.print("\nDo you want to filter the table? (Y/N): ");
-                choice = inp.next().charAt(0);
+                if(type == 1) {
+                    System.out.print("\nDo you wish to filter the table? (Y/N): ");
+                    choice = inp.next().charAt(0);
+                }
+                else{
+                    choice = 'N';
+                }
+
 
                 if(choice == 'Y' || choice == 'y'){
                     System.out.print("Enter the rating to filter overall ratings: ");
@@ -342,51 +414,52 @@ public class Driver {
 
     // VIEW REPORT -------------------------------------------------------
 
-    public static void viewTrep(Connection con, Scanner inp) {
-        //Ness
+    public static void viewTrep(Connection con, Scanner inp,int type) {
         String query = "";
         int year = 0;
-        char choice;
-        String row = "| %-15d | %-12s | %-17d | %11s | %-10d |%n";
+        char exitChoice;
+        String row = "| %-15d | %-15s | %-17d | %-11s | %-10d | %-10d |%n";
 
         try{
             Statement state = con.createStatement();
             do {
-                System.out.println("\nView Trainer Reports\n");
-                System.out.print("\nDo you want to filter the table? (Y/N): ");
-                choice = inp.next().charAt(0);
+                System.out.println("\nView Trainer Reports");
+                System.out.print("Enter the year to filter the events: ");
+                year = inp.nextInt();
+                query = "SELECT * FROM trainer_records JOIN events ON events.event_code = trainer_records.event_code WHERE events.event_year = " + year;
 
-                if(choice == 'Y' || choice == 'y') {
-                    System.out.print("Enter the year to filter the events: ");
-                    year = inp.nextInt();
-                    query = "SELECT * FROM trainer_records JOIN events ON events.event_code = trainer_records.event_code WHERE events.event_year = " + year;
-
-                    System.out.println("----------------------------------------------------------------------------------------" +
-                                    "\n| Trainer License | Trainer Name | Registration Year | Region Name | Event Year | Event Code |\n"
-                                    + "--------------------------------------------------------------------------------------\n");
-                    ResultSet tr = state.executeQuery(query);
-                    while (tr.next()) {
-                        int license = tr.getInt("trainer_license");
-                        String name = tr.getString("trainer_name");
-                        int regis = tr.getInt("registration_year");
-                        String region = tr.getString("region_name");
-                        int yr = tr.getInt("event_year");
-                        int eid = tr.getInt("event_code");
+                System.out.println("-------------------------------------------------------------------------------------------------" +
+                                    "\n| Trainer License | Trainer Name    | Registration Year | Region Name | Event Year | Event Code |\n"
+                                    + "-------------------------------------------------------------------------------------------------");
+                ResultSet tr = state.executeQuery(query);
+                while (tr.next()) {
+                    int license = tr.getInt("trainer_license");
+                    String name = tr.getString("trainer_name");
+                    int regis = tr.getInt("registration_year");
+                    String region = tr.getString("region_name");
+                    int yr = tr.getInt("event_year");
+                    int eid = tr.getInt("event_code");
 
 
-                        System.out.printf(row,license, name, regis, region, yr, eid);
-                    }
-                    System.out.println("----------------------------------------------------------------------------------------");
+                    System.out.printf(row,license, name, regis, region, yr, eid);
                 }
-            } while (choice != 'N' && choice != 'n');
+                System.out.println("-------------------------------------------------------------------------------------------------");
+
+                if(type == 1) {
+                    System.out.print("\nDo you wish to go back to the previous menu? (Y/N): ");
+                    exitChoice = inp.next().charAt(0);
+                }
+                else{
+                    exitChoice = 'Y';
+                }
+            } while (exitChoice != 'Y' && exitChoice != 'y');
         }
         catch(Exception e){
             System.out.println(e);
         }
     }
 
-    public static void viewPrep(Connection con, Scanner inp) {
-        //Sam
+    public static void viewPrep(Connection con, Scanner inp, int type) {
         String query = "";
         int year = 0;
         char exitChoice;
@@ -395,8 +468,8 @@ public class Driver {
         try {
             Statement state = con.createStatement();
             do {
-                System.out.println("\nView Performance Reports\n");
-                System.out.println("\nEnter year to filter the events: \n");
+                System.out.println("\nView Performance Reports");
+                System.out.print("Enter year to filter the events: ");
 
                 //if (choice == 'Y' || choice == 'y') {
                 year = inp.nextInt();
@@ -409,9 +482,9 @@ public class Driver {
                         "WHERE e.event_year = " + year + " " +
                         "GROUP BY e.event_code, e.event_name, e.event_year";
 
-                System.out.println("----------------------------------------------------------------------------------------------------");
+                System.out.println("-----------------------------------------------------------------------------------------------------");
                 System.out.println("| Event Code | Event Name         | Event Year | Event Feedback | Match Feedback | General Feedback |");
-                System.out.println("----------------------------------------------------------------------------------------------------");
+                System.out.println("-----------------------------------------------------------------------------------------------------");
                 ResultSet pr = state.executeQuery(query);
 
                 while (pr.next()) {
@@ -423,26 +496,77 @@ public class Driver {
                     double genFb = pr.getDouble("avg_general");
 
                     System.out.printf(row, eid, ename, yr, eventFb, matchFb, genFb);
-                    }
-                    System.out.println("----------------------------------------------------------------------------------------------------");
-                //}
+                }
+                System.out.println("-----------------------------------------------------------------------------------------------------");
 
-                System.out.print("\nDo you wish to go back to the main menu? (Y/N): ");
-                exitChoice = inp.next().charAt(0);
+                if(type == 1) {
+                    System.out.print("\nDo you wish to go back to the previous menu? (Y/N): ");
+                    exitChoice = inp.next().charAt(0);
+                }
+                else{
+                    exitChoice = 'Y';
+                }
             } while (exitChoice != 'Y' && exitChoice != 'y');
         } catch (Exception e) {
             System.out.println(e);
         }
     }
 
-    public static void viewIrep(Connection con) {
-        //Adam
+    public static void viewIrep(Connection con, Scanner inp, int type) {
+        String query = "";
+        int year = 0;
+        char exitChoice;
+        String row = "| %-10d | %-18s | %-10d | %-11s | %-17.2f | %-11.2f |%n";
+
+        try {
+            Statement state = con.createStatement();
+            do {
+                System.out.println("\nView International Reports");
+                System.out.print("Enter year to filter the audience feedback: ");
+                year = inp.nextInt();
+
+                query = "SELECT e.event_code, e.event_name, e.event_year, af.nationality, " +
+                        "COUNT(af.nationality) AS viewcount," +
+                        "AVG(af.age) AS avg_age " +
+                        "FROM audience_feedback af " +
+                        "JOIN events e ON af.event_code = e.event_code " +
+                        "WHERE e.event_year = " + year + " " +
+                        "GROUP BY e.event_code, e.event_name, e.event_year, af.nationality";
+
+                System.out.println("----------------------------------------------------------------------------------------------------");
+                System.out.println("| Event Code | Event Name         | Event Year | Nationality | Number of Viewers | Average Age |");
+                System.out.println("----------------------------------------------------------------------------------------------------");
+                ResultSet ir = state.executeQuery(query);
+
+                while (ir.next()) {
+                    int eid = ir.getInt("event_code");
+                    String ename = ir.getString("event_name");
+                    int yr = ir.getInt("event_year");
+                    String nationality = ir.getString("nationality");
+                    double view = ir.getDouble("viewcount");
+                    double age = ir.getDouble("avg_age");
+
+                    System.out.printf(row, eid, ename, yr, nationality, view, age);
+                }
+                System.out.println("----------------------------------------------------------------------------------------------------");
+
+                if(type == 1) {
+                    System.out.print("\nDo you wish to go back to the previous menu? (Y/N): ");
+                    exitChoice = inp.next().charAt(0);
+                }
+                else{
+                    exitChoice = 'Y';
+                }
+            } while (exitChoice != 'Y' && exitChoice != 'y');
+        } catch (Exception e) {
+            System.out.println(e);
+        }
     }
 
     // DELETE REPORT -------------------------------------------------------
 
     public static void deleteTrec (Connection con, Scanner inp){
-        System.out.println("\nEnter Trainer License to delete: ");
+        System.out.print("\nEnter Trainer License to delete: ");
         int license = inp.nextInt();
 
         String query = "DELETE FROM trainer_records WHERE trainer_license = ?";
