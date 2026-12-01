@@ -30,18 +30,21 @@ public class Driver {
 
             //Flow
             do {
+                printDivider();
                 printMainMenu();
                 menuChoice = inpt.nextInt();
 
                 switch (menuChoice) {
                     case 1:
                         do {
+                            printDivider();
                             printCRUD();
                             optChoice = inpt.nextInt();
 
                             int add;
                             switch (optChoice) {
                                 case 1:
+                                    printDivider();
                                     inpt.nextLine();
                                     System.out.print("\nAdd New Record\n"+
                                                         "Which table should be added a record?\n" +
@@ -52,12 +55,15 @@ public class Driver {
                                                         "Choice: ");
                                     add = Integer.parseInt(inpt.nextLine().trim());
                                     if (add == 1) {
+                                        printDivider();
                                         System.out.println("\nNew Trainer Record");
                                         trainer_manager.addTrainer(con, inpt);
                                     } else if (add == 2) {
+                                        printDivider();
                                         System.out.println("\nNew Event Record");
                                         event_manager.addEvent(con, inpt);
                                     } else if (add == 3) {
+                                        printDivider();
                                         System.out.println("\nNew Audience Feedback Record");
                                         audience_feedback_manager.addFeedback(con, inpt);
                                     } else if (add == 4) {
@@ -68,6 +74,7 @@ public class Driver {
                                 break;
 
                                 case 2:
+                                    printDivider();
                                     System.out.print("\nDelete Record\n" +
                                             "Which table should a record be deleted from?\n" +
                                             "[1] Trainer Record Management\n" +
@@ -75,8 +82,8 @@ public class Driver {
                                             "[3] Audience Feedback Record Management\n" +
                                             "[4] Return to Main Menu\n" +
                                             "Choice: ");
-
                                     int del = inpt.nextInt();
+                                    printDivider();
                                     if (del == 1) {
                                         deleteTrec(con, inpt);
                                     } else if (del == 2) {
@@ -86,7 +93,9 @@ public class Driver {
                                     } else if (del == 4) {
                                         optChoice = 3; // exits printCRUD loop back to Main Menu
                                     } else {
+                                        printDivider();
                                         System.out.println("\nInvalid Input");
+                                        printDivider();
                                     }
                                     break;
 
@@ -94,16 +103,20 @@ public class Driver {
                                     break;
 
                                 default:
-                                    System.out.println("\nInvalid input!");
+                                    printDivider();
+                                    System.out.println("\nInvalid Input");
+                                    printDivider();
                             }
                         } while(optChoice != 3);
                         break;
                     case 2:
                         do {
+                            printDivider();
                             printRecordsMenu();
                             optChoice = inpt.nextInt();
 
                             if (optChoice == 1) {
+                                printDivider();
                                 System.out.println("\nView All Records");
                                 viewTrec(con,inpt,0);
                                 viewErec(con,inpt,0);
@@ -111,6 +124,7 @@ public class Driver {
                             } else if (optChoice == 2) {
                                 int rec = 0;
                                 do {
+                                    printDivider();
                                     System.out.println("\nView Specific Record");
                                     System.out.println("View which record?");
                                     System.out.print("[1] Trainer Record Management\n" +
@@ -122,33 +136,42 @@ public class Driver {
 
                                         switch (rec) {
                                             case 1:
+                                                printDivider();
                                                 viewTrec(con, inpt,1);
                                                 break;
                                             case 2:
+                                                printDivider();
                                                 viewErec(con, inpt,1);
                                                 break;
                                             case 3:
+                                                printDivider();
                                                 viewArec(con, inpt,1);
                                                 break;
                                             case 4:
                                                 optChoice = 3;
                                                 break;
                                             default:
+                                                printDivider();
                                                 System.out.println("\nInvalid Input");
+                                                printDivider();
                                                 optChoice = 3;
                                         }
                                 } while (rec != 4);
                             } else if (optChoice < 1 || optChoice > 4) {
+                                printDivider();
                                 System.out.println("\nInvalid Input");
+                                printDivider();
                             }
                         } while (optChoice != 3);
                         break;
                     case 3:
                         do {
+                            printDivider();
                             printReportsMenu();
                             optChoice = inpt.nextInt();
 
                             if (optChoice == 1) {
+                                printDivider();
                                 System.out.println("\nView All Reports");
                                 viewTrep(con, inpt,0);
                                 viewPrep(con, inpt,0);
@@ -157,6 +180,7 @@ public class Driver {
                             } else if (optChoice == 2) {
                                 int rep = 0;
                                 do {
+                                    printDivider();
                                     System.out.println("\nView Specific Report");
                                     System.out.println("View which report?");
                                     System.out.print("[1] Trainer Report\n" +
@@ -168,12 +192,15 @@ public class Driver {
                                     if(rep > 0 && rep <= 4) {
                                         switch(rep) {
                                             case 1:
+                                                printDivider();
                                                 viewTrep(con, inpt,1);
                                                 break;
                                             case 2:
+                                                printDivider();
                                                 viewPrep(con, inpt,1);
                                                 break;
                                             case 3:
+                                                printDivider();
                                                 viewIrep(con, inpt,1);
                                                 break;
                                             default:
@@ -182,15 +209,20 @@ public class Driver {
                                     }
                                 }while(rep != 4);
                             } else {
+                                printDivider();
                                 System.out.println("\nInvalid Input");
+                                printDivider();
                             }
                         }while(optChoice != 3);
                         break;
                     case 4:
+                        printDivider();
                         System.out.println("\nThank you for using Pokehub! See you again!");
                         break;
                     default:
+                        printDivider();
                         System.out.println("\nInvalid Input");
+                        printDivider();
                 }
             } while (menuChoice != 4);
         } catch (SQLException e) {
@@ -230,6 +262,10 @@ public class Driver {
         System.out.println("[2] View Specific Report");
         System.out.println("[3] Return to Main Menu");
         System.out.print("Choice: ");
+    }
+
+    public static void printDivider(){
+        System.out.println("\n---------------------------------------------------------------------------------------------------------------------------------");
     }
 
     // VIEW RECORD -------------------------------------------------------
