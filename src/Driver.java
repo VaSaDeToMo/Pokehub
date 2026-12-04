@@ -6,6 +6,8 @@
 //package Pokehub;
 // LIBRARIES -----------------------------------------------------
 
+import io.github.cdimascio.dotenv.Dotenv;
+
 import java.util.Scanner;
 import java.sql.*;
 
@@ -18,11 +20,11 @@ public class Driver {
         String query = "";
         Scanner inpt = new Scanner(System.in);
 
-        String dbUrl = System.getenv("DATABASE_URL");
-        String dbUser = System.getenv("DATABASE_USER");
-        String dbPass = System.getenv("DATABASE_PASSWORD");
+        Dotenv dotenv = Dotenv.load();
 
-        //System.out.println(dbUrl);
+        String dbUrl = dotenv.get("DATABASE_URL");
+        String dbUser = dotenv.get("DATABASE_USER");
+        String dbPass = dotenv.get("DATABASE_PASSWORD");
 
         //Creating connection between java n sql
         try {
